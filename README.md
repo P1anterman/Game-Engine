@@ -1,6 +1,6 @@
 # Python 3D Software Renderer
 
-![Demo](Files/Progress-Check_2.gif)
+![Demo](Assets/Progress-Check_2.gif)
 
 A custom 3D software renderer built from scratch in Python using Pygame and NumPy.
 
@@ -78,4 +78,4 @@ The renderer currently supports rendering and controlling 3D objects with custom
 - [ ] Creation system
 - [ ] Optimized rendering
 
-![Early Wireframe Engine Demo](Files/Progress-Check_1.png)
+![Early Wireframe Engine Demo](Assets/Progress-Check_1.png)
