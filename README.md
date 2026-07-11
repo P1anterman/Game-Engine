@@ -8,18 +8,48 @@ The rendering system uses vector and matrix mathematics to transform objects thr
 
 The long-term goal is to expand this engine into a framework that allows users to create, share, and interact with custom 3D environments.
 
+
 ---
+
+## Features
+
+### 3D Rendering Pipeline
+- Custom vertex transformation pipeline
+- Object space → World space → Camera space → Screen space transformations
+- Perspective projection using a calculated focal length and field of view
+- Manual vertex processing without external 3D engines
+
+### Object Transformations
+- Position-based object movement
+- Object rotation around the X and Y axes
+- Rotation around object origin
+- Camera-relative transformations
+
+### Rendering
+- Wireframe rendering
+- Polygon face rendering
+- Triangle-based face construction
+- Back-face culling using surface normals and dot products
+- Basic depth sorting using the Painter's Algorithm
+
+## Technologies
+
+- Python
+- Pygame
+- NumPy
 
 ## Current Progress
 
-Current implemented features:
+The renderer currently supports rendering and controlling 3D objects with custom-built mathematical systems.
 
-- 3D object representation
-- Object and world coordinate systems
-- Rotation matrices
-- Perspective projection
-- Camera movement
-- Mouse-based camera control
-- Basic cube rendering
+Future improvements:
+- Near-plane clipping
+- Z-buffer depth testing
+- Custom triangle rasterization
+- Lighting calculations using surface normals
+- Matrix-based transformations
+- Multiple object rendering
 
-![3D Engine Demo](Images/Progress-Check_1.png)
+![Early Wireframe Engine Demo](Files/Progress-Check_1.png)
+
+![3D Engine Demo 2](Files/Progress-Check_2.mp4)
