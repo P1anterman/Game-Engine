@@ -24,11 +24,27 @@ positionMatrix = [
 
 faces = [
     (0,1,3,2),   # front
-    (4,5,7,6),   # back
-    (0,1,5,4),   # top
+    (6,7,5,4),   # back
+    (4,5,1,0),   # top
     (2,3,7,6),   # bottom
     (0,2,6,4),   # left
-    (1,3,7,5)    # right
+    (5,7,3,1)    # right
+]
+
+faceColor = [
+    (0,255,0),   # front
+    (255,0,0),   # back
+    (0,0,255),   # top
+    (255,255,0), # bottom
+    (0,255,255), # left
+    (255,0,255)  # right
+]
+
+edges = [
+    (0,1),(0,2),(0,4),
+    (3,1),(3,2),(3,7),
+    (5,1),(5,4),(5,7),
+    (6,2),(6,4),(6,7)
 ]
 
 pygame.init()
@@ -90,6 +106,7 @@ class Cube:
     
     def draw(self):
         pointList = []
+        worldPoints = []
         for p in positionMatrix:
 
             pointX = self.size * p[0]
@@ -126,30 +143,53 @@ class Cube:
             )
             
 
-            screen_x = WIDTH/2 + (pointX / pointZ) * focal
-            screen_y = HEIGHT/2 - (pointY / pointZ) * focal
 
             if pointZ <= 0:
                 pointList.append(None)
+                worldPoints.append(None)
                 continue
 
-            pygame.draw.circle(screen,(0,0,0),(screen_x,screen_y),2)
+            screen_x = WIDTH/2 + (pointX / pointZ) * focal
+            screen_y = HEIGHT/2 - (pointY / pointZ) * focal
 
 
             pointList.append((screen_x,screen_y))
-        edges = [
-            (0,1),(0,2),(0,4),
-            (3,1),(3,2),(3,7),
-            (5,1),(5,4),(5,7),
-            (6,2),(6,4),(6,7)
-        ]
-        for a,b in edges:
-            if pointList[a] is None or pointList[b] is None:
+            worldPoints.append((pointX,pointY,pointZ))
+        
+        visibleFaces = []
+        for index,face in enumerate(faces):
+            if any(worldPoints[i] is None for i in face):
                 continue
-            pygame.draw.line(screen,(0,0,0),pointList[a],pointList[b])
-                
+            A = np.array(worldPoints[face[0]])
+            B = np.array(worldPoints[face[1]])
+            C = np.array(worldPoints[face[2]])
+            D = np.array(worldPoints[face[3]])
 
+            edge1 = B - A
+            edge2 = C - A
+
+            depth = (
+                A[2] +
+                B[2] +
+                C[2] +
+                D[2]
+            ) / 4
+
+            normal = np.cross(edge1,edge2)
+
+            cameraVector = np.array([0,0,0])-A
+            dot = np.dot(normal, cameraVector)
+
+            if dot>0:
+                
+                visibleFaces.append((depth, index, face))
+        visibleFaces.sort(reverse=True)
+        for depth, index, face in visibleFaces:
+            pygame.draw.polygon(screen,faceColor[index],[pointList[face[0]],pointList[face[1]],pointList[face[2]]],0)
+            pygame.draw.polygon(screen,faceColor[index],[pointList[face[0]],pointList[face[2]],pointList[face[3]]],0)
+        
 newCube = Cube(5, [0,0,20],[0,0,0])
+floor = Cube(20,[0,40,0],[0,0,0])
 
 moving = 1
 
@@ -166,14 +206,40 @@ while True:
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 pygame.quit()
+
+            
         elif event.type == pygame.MOUSEMOTION:
             dx,dy = pygame.mouse.get_rel()
             yaw += dx * sensitivity
             pitch -= dy * sensitivity
+
+    keys = pygame.key.get_pressed()
+    speed = 0.1
+    forwardX = math.sin(yaw) * math.cos(pitch)
+    forwardY = math.sin(pitch)
+    forwardZ = math.cos(yaw) * math.cos(pitch)
+
+    rightX = math.cos(yaw)
+    rightZ = -math.sin(yaw)
+
+    if keys[pygame.K_w]:
+        camera_x += forwardX * speed
+        camera_z += forwardZ * speed
+    elif keys[pygame.K_s]:
+        camera_x -= forwardX * speed
+        camera_z -= forwardZ * speed
+
+    if keys[pygame.K_d]:
+        camera_x += rightX * speed
+        camera_z += rightZ * speed
+    elif keys[pygame.K_a]:
+        camera_x -= rightX * speed
+        camera_z -= rightZ * speed
+        
                 
     pygame.event.set_grab(True)
 
-    newCube.rotate([math.radians(1),math.radians(1),math.radians(1)])
-        
+    newCube.rotate([math.radians(1),math.radians(0.1),0])
+
     pygame.display.flip()
     clock.tick(120)
