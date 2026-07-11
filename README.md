@@ -52,4 +52,4 @@ Future improvements:
 
 ![Early Wireframe Engine Demo](Files/Progress-Check_1.png)
 
-![3D Engine Demo 2](Files/Progress-Check_2.mp4)
+![3D Engine Demo 2](Files/Progress-Check_2.gif)
