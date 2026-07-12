@@ -6,6 +6,37 @@ HEIGHT = 720
 
 import Functions as func
 
+def edge(A, B, P):
+    
+    return (B[0]-A[0])*(P[1]-A[1])-(B[1]-A[1])*(P[0]-A[0])
+
+def Rasterization(Scene,A,B,C,color):
+    Ax, Ay = A
+    Bx, By = B
+    Cx, Cy = C
+
+    min_x = min(Ax,Cx,Cy)
+    max_x = max(Ax,Bx,Cx)
+
+    min_y = min(Ay,By,Cy)
+    max_y = max(Ay,By,Cy)
+
+    min_x = max(0, int(min_x))
+    max_x = min(WIDTH-1, int(max_x))
+
+    min_y = max(0, int(min_y))
+    max_y = min(HEIGHT-1, int(max_y))
+
+    for y in range(min_y, max_y+1):
+        for x in range(min_x, max_x+1):
+
+            e0 = edge(A, B, (x,y))
+            e1 = edge(B, C, (x,y))
+            e2 = edge(C, A, (x,y))
+
+            if (e0 >= 0 and e1 >= 0 and e2 >= 0) or (e0 <= 0 and e1 <= 0 and e2 <= 0):
+                Scene.px[x,y] = color
+
 class Renderer:
 
     def render(scene):
@@ -122,9 +153,6 @@ class Renderer:
         renderQueue.sort(reverse=True)
 
         for depth, color, screen_points  in renderQueue:
-            pygame.draw.polygon(
-                scene.screen,
-                color,
-                screen_points,
-                scene.camera.settings["wireframe"]
-            )
+
+            Rasterization(scene,screen_points[0],screen_points[1],screen_points[2],color)
+            Rasterization(scene,screen_points[2],screen_points[3],screen_points[0],color)

@@ -17,8 +17,10 @@ HEIGHT = 720
 
 camera = Camera()
 
+
 pygame.init()
 screen = pygame.display.set_mode((WIDTH,HEIGHT))
+pxArray = pygame.PixelArray(screen)
 clock = pygame.time.Clock()
 pygame.mouse.set_visible(False)
 
@@ -27,6 +29,7 @@ class Scene:
         self.objects = []
         self.screen = screen
         self.camera = camera
+        self.px = pxArray
     
     def add(self, obj):
         self.objects.append(obj)
@@ -34,14 +37,10 @@ class Scene:
     def remove(self, obj):
         self.objects.remove(obj)
 
-floor = Cube([50,0.1,5],[40,-5,0],[0,0,0])
 cube = Cube([5,5,5],[0,1,20],[math.radians(45),math.radians(45),0])
-cube2 = Cube([5,5,5],[30,1,0],[math.radians(45),math.radians(15),0])
 scene = Scene()
 
-scene.add(floor)
 scene.add(cube)
-scene.add(cube2)
 
 current_state = "GAME"
 wireframe = False
