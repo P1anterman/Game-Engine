@@ -10,7 +10,6 @@ import Functions as func
 fov = math.radians(90)
 focal = (1280 / 2) / math.tan(fov / 2)
 
-
 sensitivity = 0.01
 
 WIDTH = 1280
@@ -22,7 +21,6 @@ pygame.init()
 screen = pygame.display.set_mode((WIDTH,HEIGHT))
 clock = pygame.time.Clock()
 pygame.mouse.set_visible(False)
-
 
 class Scene:
     def __init__(self):
@@ -36,16 +34,22 @@ class Scene:
     def remove(self, obj):
         self.objects.remove(obj)
 
-cube = Cube([2,1,1],[10,0,0],[0,0,0])
+floor = Cube([50,0.1,5],[40,-5,0],[0,0,0])
 scene = Scene()
 
-scene.add(cube)
+scene.add(floor)
+
+current_state = "GAME"
+wireframe = False
+
+def draw_game():
+    screen.fill((102, 178, 255))
+    Renderer.render(scene)
 
 while True:
     pygame.mouse.set_pos = (400, 300)
-    screen.fill((102, 178, 255))
 
-    Renderer.render(scene)
+    
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -53,11 +57,21 @@ while True:
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 pygame.quit()
-
+            
+            if event.key == pygame.K_1:
+                if wireframe:
+                    wireframe = False
+                else:
+                    wireframe = True
+                camera.changeSettings("wireframe",wireframe)
             
         elif event.type == pygame.MOUSEMOTION:
             dx,dy = pygame.mouse.get_rel()
             camera.mouseLook(dx, dy)
+
+    if current_state == "GAME":
+        draw_game()
+        
 
     camera.update()
     pygame.event.set_grab(True)

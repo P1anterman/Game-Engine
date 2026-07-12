@@ -46,10 +46,8 @@ class Renderer:
                     -scene.camera.yaw,
                     0
                 )
-                
 
-
-                if pointZ < 0.1:
+                if pointZ <= 0.1:
                     pointList.append(None)
                 else:
                     screen_x = WIDTH/2 + (pointX / pointZ) * scene.camera.focal
@@ -76,17 +74,38 @@ class Renderer:
                     D[2]
                 ) / 4
 
-                normal = np.cross(edge1,edge2)
+                normal = np.cross(edge1, edge2)
+                normal /= np.linalg.norm(normal)
 
-                cameraVector = np.array([0,0,0])-A
+                cameraVector = -A
+                cameraVector /= np.linalg.norm(cameraVector)
+
                 dot = np.dot(normal, cameraVector)
 
                 if dot > 0 and any(worldPoints[i] is not None for i in face):
-                    print(depth, face)
                     visibleFaces.append((depth, index, face))
             visibleFaces.sort(reverse=True)
             for depth, index, face in visibleFaces:
-                if any(pointList[i] is None for i in face):
+                polygon = [
+                    worldPoints[face[0]],
+                    worldPoints[face[1]],
+                    worldPoints[face[2]],
+                    worldPoints[face[3]]
+                ]
+
+                polygon = func.clip_polygon(polygon)
+
+                if len(polygon) < 3:
                     continue
-                pygame.draw.polygon(scene.screen,obj.faceColor[index],[pointList[face[0]],pointList[face[1]],pointList[face[2]]],0)
-                pygame.draw.polygon(scene.screen,obj.faceColor[index],[pointList[face[0]],pointList[face[2]],pointList[face[3]]],0)
+                    
+                screen_points = []
+
+                for x,y,z in polygon:
+
+                    sx = WIDTH/2 + x/z*scene.camera.focal
+                    sy = HEIGHT/2 - y/z*scene.camera.focal
+
+                    screen_points.append((sx,sy))
+
+
+                pygame.draw.polygon(scene.screen,obj.faceColor[index],screen_points,scene.camera.settings["wireframe"])
