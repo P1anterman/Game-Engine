@@ -35,9 +35,13 @@ class Scene:
         self.objects.remove(obj)
 
 floor = Cube([50,0.1,5],[40,-5,0],[0,0,0])
+cube = Cube([5,5,5],[0,1,20],[math.radians(45),math.radians(45),0])
+cube2 = Cube([5,5,5],[30,1,0],[math.radians(45),math.radians(15),0])
 scene = Scene()
 
 scene.add(floor)
+scene.add(cube)
+scene.add(cube2)
 
 current_state = "GAME"
 wireframe = False
