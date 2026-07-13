@@ -1,4 +1,9 @@
 import pygame
+from pygame.locals import *
+
+from OpenGL.GL import *
+from OpenGL.GLU import *
+
 import numpy as np
 
 WIDTH = 1280
@@ -6,8 +11,52 @@ HEIGHT = 720
 
 import Functions as func
 
-def edge(A, B, P):
+vertex_shader = """
+#version 330
+
+layout(location = 0) in vec2 position;
+
+void main()
+{
+    gl_Position = vec4(position.x, position.y, 0.0, 1.0);
+}
+"""
+
+
+fragment_shader = """
+#version 330
+
+out vec4 color;
+
+void main()
+{
+    color = vec4(1.0,0.0,0.0,1.0);
+}
+"""
+
+def create_shader():
     
+    vertex = glCreateShader(GL_VERTEX_SHADER)
+    glShaderSource(vertex, vertex_shader)
+    glCompileShader(vertex)
+
+
+    fragment = glCreateShader(GL_FRAGMENT_SHADER)
+    glShaderSource(fragment, fragment_shader)
+    glCompileShader(fragment)
+
+
+    program = glCreateProgram()
+
+    glAttachShader(program, vertex)
+    glAttachShader(program, fragment)
+
+    glLinkProgram(program)
+
+
+    return program  
+
+def edge(A, B, P):
     return (B[0]-A[0])*(P[1]-A[1])-(B[1]-A[1])*(P[0]-A[0])
 
 def Rasterization(Scene,A,B,C,color):
@@ -39,9 +88,14 @@ def Rasterization(Scene,A,B,C,color):
 
 class Renderer:
 
+    vao = None
+    vbo = None
+
     def render(scene):
 
         renderQueue = []
+
+        points = []
 
         for obj in scene.objects:
             pointList = []
@@ -152,7 +206,60 @@ class Renderer:
 
         renderQueue.sort(reverse=True)
 
-        for depth, color, screen_points  in renderQueue:
+        
 
-            Rasterization(scene,screen_points[0],screen_points[1],screen_points[2],color)
-            Rasterization(scene,screen_points[2],screen_points[3],screen_points[0],color)
+        for depth, color, polygon in renderQueue:
+            for i in range(1, len(polygon)-1):
+
+                triangle = [
+                    polygon[0],
+                    polygon[i],
+                    polygon[i+1]
+                ]
+
+                for x,y in triangle:
+
+                    gl_x = (x / WIDTH) * 2 - 1
+                    gl_y = 1 - (y / HEIGHT) * 2
+
+                    points.append((gl_x, gl_y))
+            
+            print("----------")
+
+        points = np.array(points, dtype=np.float32)
+
+        vbo = glGenBuffers(1)
+
+        vao = glGenVertexArrays(1)
+
+        glBindVertexArray(vao)
+
+        glBindBuffer(GL_ARRAY_BUFFER, vbo)
+        
+        glBufferData(
+            GL_ARRAY_BUFFER,
+            points.nbytes,
+            points,
+            GL_STATIC_DRAW
+        )
+
+        glVertexAttribPointer(
+            0,
+            2,
+            GL_FLOAT,
+            GL_FALSE,
+            0,
+            None
+        )
+
+        shader = create_shader()
+
+        glEnableVertexAttribArray(0)
+
+        glUseProgram(shader)
+        glDrawArrays(
+            GL_TRIANGLES,
+            0,
+            len(points)
+        )
+

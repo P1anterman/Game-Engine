@@ -9,6 +9,8 @@ positionMatrix = [
     (-1,-1,1),(-1,-1,-1)
 ]
 
+
+
 faces = [
     (0,1,3,2),   # front
     (6,7,5,4),   # back

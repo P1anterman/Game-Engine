@@ -7,7 +7,6 @@ class Camera:
         self.position = [0, 0, 0]
         self.pitch = 0
         self.yaw = 0
-
         
         self.focal = (1280 / 2) / math.tan(math.radians(90) / 2)
 

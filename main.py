@@ -2,6 +2,11 @@ import pygame
 import math
 import numpy as np
 
+from pygame.locals import *
+
+from OpenGL.GL import *
+from OpenGL.GLU import *
+
 from objects.cube import Cube
 from engine.camera import Camera
 from engine.renderer import Renderer
@@ -19,7 +24,13 @@ camera = Camera()
 
 
 pygame.init()
-screen = pygame.display.set_mode((WIDTH,HEIGHT))
+screen = pygame.display.set_mode(
+    (1280,720),
+    DOUBLEBUF | OPENGL
+)
+
+
+
 pxArray = pygame.PixelArray(screen)
 clock = pygame.time.Clock()
 pygame.mouse.set_visible(False)
@@ -46,7 +57,14 @@ current_state = "GAME"
 wireframe = False
 
 def draw_game():
-    screen.fill((102, 178, 255))
+    glClearColor(
+        0.4,
+        0.7,
+        1.0,
+        1.0
+    )
+
+    glClear(GL_COLOR_BUFFER_BIT)
     Renderer.render(scene)
 
 while True:
