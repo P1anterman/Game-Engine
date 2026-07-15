@@ -10,13 +10,13 @@ class Camera:
         
         self.focal = (1280 / 2) / math.tan(math.radians(90) / 2)
 
-        self.speed = 0.1
+        self.speed = 9
         self.sensitivity = 0.005
         self.settings = {
             "wireframe": False
         }
 
-    def update(self):
+    def update(self, dt):
 
         keys = pygame.key.get_pressed()
 
@@ -27,18 +27,18 @@ class Camera:
         rightZ = -math.sin(self.yaw)
 
         if keys[pygame.K_w]:
-            self.position[0] += forwardX * self.speed
-            self.position[2] += forwardZ * self.speed
+            self.position[0] += forwardX * self.speed * dt
+            self.position[2] += forwardZ * self.speed * dt
         elif keys[pygame.K_s]:
-            self.position[0] -= forwardX * self.speed
-            self.position[2] -= forwardZ * self.speed
+            self.position[0] -= forwardX * self.speed * dt
+            self.position[2] -= forwardZ * self.speed * dt
 
         if keys[pygame.K_d]:
-            self.position[0] += rightX * self.speed
-            self.position[2] += rightZ * self.speed
+            self.position[0] += rightX * self.speed * dt
+            self.position[2] += rightZ * self.speed * dt
         elif keys[pygame.K_a]:
-            self.position[0] -= rightX * self.speed
-            self.position[2] -= rightZ * self.speed
+            self.position[0] -= rightX * self.speed * dt
+            self.position[2] -= rightZ * self.speed * dt
 
     def mouseLook(self, dx, dy):
         self.yaw += dx * self.sensitivity

@@ -1,16 +1,21 @@
 import pygame
+from pygame.locals import *
+
+
 import math
 import numpy as np
 
-from pygame.locals import *
 
 from OpenGL.GL import *
 from OpenGL.GLU import *
 
-from objects.cube import Cube
+
 from engine.camera import Camera
-from engine.renderer import Renderer
-import Functions as func
+from engine.scene import Scene
+from engine.renderers.MathRenderer import Renderer
+
+from engine.meshes.cube import CubeMesh
+from engine.object import Object3D
 
 fov = math.radians(90)
 focal = (1280 / 2) / math.tan(fov / 2)
@@ -20,52 +25,31 @@ sensitivity = 0.01
 WIDTH = 1280
 HEIGHT = 720
 
-camera = Camera()
-
-
 pygame.init()
+
 screen = pygame.display.set_mode(
     (1280,720),
     DOUBLEBUF | OPENGL
 )
 
-
-
-pxArray = pygame.PixelArray(screen)
 clock = pygame.time.Clock()
 pygame.mouse.set_visible(False)
 
-class Scene:
-    def __init__(self):
-        self.objects = []
-        self.screen = screen
-        self.camera = camera
-        self.px = pxArray
-    
-    def add(self, obj):
-        self.objects.append(obj)
 
-    def remove(self, obj):
-        self.objects.remove(obj)
+camera = Camera()
+scene = Scene(screen, camera)
 
-cube = Cube([5,5,5],[0,1,20],[math.radians(45),math.radians(45),0])
-scene = Scene()
+cube = Object3D(CubeMesh)
+cube.position = [0,0,5]
+cube.scale = [2,2,2]
+
 
 scene.add(cube)
 
 current_state = "GAME"
 wireframe = False
 
-def draw_game():
-    glClearColor(
-        0.4,
-        0.7,
-        1.0,
-        1.0
-    )
-
-    glClear(GL_COLOR_BUFFER_BIT)
-    Renderer.render(scene)
+Renderer.renderInitialize()
 
 while True:
     pygame.mouse.set_pos = (400, 300)
@@ -85,16 +69,17 @@ while True:
                 else:
                     wireframe = True
                 camera.changeSettings("wireframe",wireframe)
-            
         elif event.type == pygame.MOUSEMOTION:
             dx,dy = pygame.mouse.get_rel()
             camera.mouseLook(dx, dy)
 
-    if current_state == "GAME":
-        draw_game()
-        
 
-    camera.update()
+    Renderer.render(scene)
+        
+    dt = clock.tick(120)/1000.0
+    camera.update(dt)
     pygame.event.set_grab(True)
     pygame.display.flip()
-    clock.tick(120)
+
+    fps = clock.get_fps()
+    pygame.display.set_caption(f"OpenGL Window | FPS: {fps:.2f}")
