@@ -41,48 +41,45 @@ def rotate(x, y, z, rx, ry, rz):
 
 NEAR = 0.1
 
-def clip_polygon(points):
+def lerp_point(previous, current, t):
+    return tuple(
+        p + t * (c - p)
+        for p, c in zip(previous, current)
+    )
 
+def clip_polygon(points):
     output = []
 
     for i in range(len(points)):
-
         current = points[i]
         previous = points[i-1]
 
         current_inside = current[2] >= NEAR
         previous_inside = previous[2] >= NEAR
 
-        # entering
         if current_inside and not previous_inside:
-
             t = (NEAR - previous[2]) / (current[2] - previous[2])
-
-            intersection = (
-                previous[0] + t*(current[0]-previous[0]),
-                previous[1] + t*(current[1]-previous[1]),
-                NEAR
-            )
-
+            intersection = lerp_point(previous, current, t)
             output.append(intersection)
             output.append(current)
 
-        # leaving
         elif not current_inside and previous_inside:
-
             t = (NEAR - previous[2]) / (current[2] - previous[2])
-
-            intersection = (
-                previous[0] + t*(current[0]-previous[0]),
-                previous[1] + t*(current[1]-previous[1]),
-                NEAR
-            )
-
+            intersection = lerp_point(previous, current, t)
             output.append(intersection)
 
-        # both inside
         elif current_inside and previous_inside:
-
             output.append(current)
 
     return output
+
+def perspective(fov, aspect, near, far):
+
+    f = 1 / math.tan(math.radians(fov) / 2)
+
+    return np.array([
+        [f/aspect, 0, 0, 0],
+        [0, f, 0, 0],
+        [0, 0, (far+near)/(near-far), (2*far*near)/(near-far)],
+        [0, 0, -1, 0]
+    ], dtype=np.float32)

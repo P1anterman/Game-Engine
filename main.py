@@ -12,9 +12,10 @@ from OpenGL.GLU import *
 
 from engine.camera import Camera
 from engine.scene import Scene
-from engine.renderers.MathRenderer import Renderer
+from engine.rendering.mainRenderer import Renderer
 
-from engine.meshes.cube import CubeMesh
+from engine.meshes import CubeMesh, PlaneMesh, TriangleMesh, SphereMesh
+
 from engine.object import Object3D
 
 fov = math.radians(90)
@@ -33,21 +34,27 @@ screen = pygame.display.set_mode(
 )
 
 clock = pygame.time.Clock()
-pygame.mouse.set_visible(False)
+
 
 
 camera = Camera()
 scene = Scene(screen, camera)
 
 cube = Object3D(CubeMesh)
-cube.position = [0,0,5]
-cube.scale = [2,2,2]
+cube.transform.size([2,2,2])
+cube.transform.move([0,0,5])
 
+cube2 = Object3D(CubeMesh)
+cube2.transform.size([1,3,1])
+cube2.transform.move([0,0,5])
+
+triangle = Object3D(TriangleMesh)
+triangle.transform.size([2,3,2])
+triangle.transform.move([0,0,-5])
 
 scene.add(cube)
-
-current_state = "GAME"
-wireframe = False
+scene.add(cube2)
+scene.add(triangle)
 
 Renderer.renderInitialize()
 
@@ -64,11 +71,9 @@ while True:
                 pygame.quit()
             
             if event.key == pygame.K_1:
-                if wireframe:
-                    wireframe = False
-                else:
-                    wireframe = True
-                camera.changeSettings("wireframe",wireframe)
+                camera.changeSettings("wireframe",not camera.settings["wireframe"])
+            if event.key == pygame.K_z:
+                camera.changeSettings("mouse_locked",not camera.settings["mouse_locked"])
         elif event.type == pygame.MOUSEMOTION:
             dx,dy = pygame.mouse.get_rel()
             camera.mouseLook(dx, dy)
@@ -78,8 +83,10 @@ while True:
         
     dt = clock.tick(120)/1000.0
     camera.update(dt)
-    pygame.event.set_grab(True)
     pygame.display.flip()
+
+    cube.transform.rotate([math.radians(15*dt),math.radians(15*dt),0])
+    cube2.transform.rotate([-math.radians(30*dt),-math.radians(30*dt),0])
 
     fps = clock.get_fps()
     pygame.display.set_caption(f"OpenGL Window | FPS: {fps:.2f}")

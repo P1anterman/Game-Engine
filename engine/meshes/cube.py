@@ -25,8 +25,16 @@ colors = [
     (255,0,255)
 ]
 
+face_uv = [
+    (0,0),
+    (1,0),
+    (1,1),
+    (0,1)
+]
+
 CubeMesh = Mesh(
     vertices,
     faces,
-    colors
+    colors,
+    face_uv
 )

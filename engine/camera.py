@@ -13,13 +13,18 @@ class Camera:
         self.speed = 9
         self.sensitivity = 0.005
         self.settings = {
-            "wireframe": False
+            "wireframe": False,
+            "mouse_locked": False
         }
 
     def update(self, dt):
 
-        keys = pygame.key.get_pressed()
+        
+        pygame.event.set_grab(self.settings["mouse_locked"])
+        pygame.mouse.set_visible(not self.settings["mouse_locked"])
 
+        keys = pygame.key.get_pressed()
+            
         forwardX = math.sin(self.yaw)
         forwardZ = math.cos(self.yaw)
 
@@ -41,10 +46,11 @@ class Camera:
             self.position[2] -= rightZ * self.speed * dt
 
     def mouseLook(self, dx, dy):
-        self.yaw += dx * self.sensitivity
-        
-        self.pitch -= dy * self.sensitivity
-        self.pitch = max(-math.radians(90), min(math.radians(90), self.pitch))
+        if self.settings["mouse_locked"]:
+            self.yaw += dx * self.sensitivity
+            
+            self.pitch -= dy * self.sensitivity
+            self.pitch = max(-math.radians(90), min(math.radians(90), self.pitch))
     
     def changeSettings(self,settings, value):
         self.settings[settings] = value
